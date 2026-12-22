@@ -41,12 +41,26 @@ function allowedRate(ip) {
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
+    const url = new URL(request.url);
+
+    // Health checks opened directly in a browser have no Origin header.
+    // Allow this read-only endpoint without Origin; keep /ask restricted.
+    if (request.method === "GET" && url.pathname === "/health" && !origin) {
+      return new Response(JSON.stringify({
+        ok: true,
+        service: "Design University AI",
+        model: MODEL
+      }), {
+        status: 200,
+        headers: { "Content-Type": "application/json; charset=utf-8" }
+      });
+    }
+
     if (request.method === "OPTIONS") {
       if (origin !== ALLOWED_ORIGIN) return new Response(null, { status: 403 });
       return new Response(null, { status: 204, headers: corsHeaders(origin) });
     }
     if (origin !== ALLOWED_ORIGIN) return json({ error: "Origin not allowed." }, 403, origin);
-    const url = new URL(request.url);
     if (request.method === "GET" && url.pathname === "/health") {
       return json({ ok: true, service: "Design University AI", model: MODEL }, 200, origin);
     }
