@@ -713,6 +713,24 @@
         text-transform: uppercase;
         margin-top: 4px;
       }
+      .archive-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:18px 0 30px}
+      .archive-card{border:1px solid var(--line);min-width:0}
+      .archive-card figure{margin:0}
+      .archive-card img{width:100%;height:290px;object-fit:contain;display:block;background:#f2f0eb}
+      .archive-copy{padding:13px 14px 15px}
+      .archive-copy h3{font:19px/1.2 var(--serif);font-weight:400;margin:0 0 6px}
+      .archive-copy p{font-size:12px;color:#555;margin:0 0 8px}
+      .archive-copy .credit{font-size:10px;color:#777;line-height:1.5}
+      .archive-copy a{color:var(--accent)}
+      .project-list{border-top:1px solid var(--line);margin:18px 0}
+      .project-brief{display:grid;grid-template-columns:54px minmax(0,1fr);gap:16px;padding:18px 0;border-bottom:1px solid var(--line)}
+      .project-brief .project-no{font:28px var(--serif);color:#999}
+      .project-brief h3{font:21px var(--serif);margin:0 0 6px;font-weight:400}
+      .project-brief p,.project-brief li{font-size:13px}
+      .project-brief ul{margin:8px 0;padding-left:19px}
+      .analysis-prompt{background:var(--soft);border-left:2px solid var(--accent);padding:12px 14px;margin:12px 0;font-size:13px}
+      @media(max-width:860px){.archive-grid{grid-template-columns:1fr 1fr}}
+      @media(max-width:560px){.archive-grid{grid-template-columns:1fr}.archive-card img{height:320px}}
       .portfolio-item .actions {
         display: flex;
         gap: 6px;
@@ -1097,6 +1115,7 @@
           <button data-page="art">Art history</button>
           <button data-page="prehistoric">Lecture 01 · Prehistory</button>
           <button data-page="design">Design disciplines</button>
+          <button data-page="visualstudio">Visual archive &amp; studio</button>
           <button data-page="design01">Design Lecture 01</button>
           <button data-page="design02">Design Lecture 02 · Bauhaus</button>
           <button data-page="design03">Design Lecture 03 · Avant-garde</button>
@@ -1207,6 +1226,18 @@
                 <div class="meta">
                   Methodological lecture · 8 vocabulary items
                 </div>
+              </button>
+            </div>
+            <div class="sectionhead">
+              <h2>Visual study &amp; studio</h2>
+              <span>LOOK · ANALYSE · MAKE</span>
+            </div>
+            <div class="coursegrid">
+              <button class="course" data-open="visualstudio">
+                <div class="num">VISUAL ARCHIVE · STUDIO PROJECTS</div>
+                <h3>Learn from objects. Make your own visual arguments.</h3>
+                <p>Annotated reference works, close-looking prompts and three assessed studio briefs.</p>
+                <div class="meta">Visual archive · project briefs · portfolio</div>
               </button>
             </div>
             <div class="sectionhead">
@@ -4296,6 +4327,49 @@
             </div>
           </section>
 
+          <!-- VISUAL ARCHIVE & STUDIO -->
+          <section class="panel" id="visualstudio">
+            <button class="back" data-open="home">← Campus overview</button>
+            <div class="lesson-head">
+              <div class="kicker">Visual archive · Studio practice</div>
+              <h1>Look closely. Make deliberately.</h1>
+              <p class="deck">A working archive of historically significant graphic objects, paired with close-looking questions and studio briefs. Treat images as evidence: describe what is visible before explaining what it might mean.</p>
+            </div>
+            <div class="lesson-body">
+              <h2>01 · Three reference objects</h2>
+              <div class="archive-grid">
+                <article class="archive-card"><figure>
+                  <a href="https://commons.wikimedia.org/wiki/File:Joost_Schmidt_Bauhausausstellung_1923.jpg" target="_blank" rel="noopener noreferrer"><img src="https://upload.wikimedia.org/wikipedia/commons/b/bc/Joost_Schmidt_Bauhausausstellung_1923.jpg" alt="Joost Schmidt's 1923 Bauhaus exhibition poster with a diagonal black form, red circle and geometric lettering." loading="lazy"></a>
+                  <figcaption class="archive-copy"><h3>Joost Schmidt · 1923</h3><p>Poster for the Bauhaus exhibition in Weimar. Notice the diagonal structure, geometric forms, contrast and integration of lettering with image.</p><div class="credit">Wikimedia Commons · Public domain. <a href="https://commons.wikimedia.org/wiki/File:Joost_Schmidt_Bauhausausstellung_1923.jpg" target="_blank" rel="noopener noreferrer">Source and rights information</a>.</div></figcaption>
+                </figure></article>
+                <article class="archive-card"><figure>
+                  <a href="https://commons.wikimedia.org/wiki/File:Beat_the_Whites_with_the_Red_Wedge.png" target="_blank" rel="noopener noreferrer"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Beat_the_Whites_with_the_Red_Wedge.png/960px-Beat_the_Whites_with_the_Red_Wedge.png" alt="El Lissitzky's 1919 poster Beat the Whites with the Red Wedge, using a red triangle, black forms and Russian lettering." loading="lazy"></a>
+                  <figcaption class="archive-copy"><h3>El Lissitzky · 1919</h3><p><i>Beat the Whites with the Red Wedge.</i> Examine how geometry, colour and spatial direction turn abstraction into a political visual message.</p><div class="credit">Wikimedia Commons · Public domain. <a href="https://commons.wikimedia.org/wiki/File:Beat_the_Whites_with_the_Red_Wedge.png" target="_blank" rel="noopener noreferrer">Source and rights information</a>.</div></figcaption>
+                </figure></article>
+                <article class="archive-card"><figure>
+                  <a href="https://commons.wikimedia.org/wiki/File:Josef_M%C3%BCller-Brockmann._beethoven_poster(1955).jpg" target="_blank" rel="noopener noreferrer"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Josef_M%C3%BCller-Brockmann._beethoven_poster%281955%29.jpg/500px-Josef_M%C3%BCller-Brockmann._beethoven_poster%281955%29.jpg" alt="Josef Müller-Brockmann's 1955 Beethoven poster, with concentric black arcs on white and restrained typography." loading="lazy"></a>
+                  <figcaption class="archive-copy"><h3>Josef Müller-Brockmann · 1955</h3><p>Beethoven concert poster. Analyse the radial construction, typographic hierarchy, negative space and relationship between sound and visual rhythm.</p><div class="credit">Wikimedia Commons · CC BY-SA 4.0; attribution and share-alike terms apply. <a href="https://commons.wikimedia.org/wiki/File:Josef_M%C3%BCller-Brockmann._beethoven_poster(1955).jpg" target="_blank" rel="noopener noreferrer">Source and licence</a>.</div></figcaption>
+                </figure></article>
+              </div>
+              <div class="note"><strong>Image-use note</strong>These external reference images are not hosted by this repository. Their source pages identify provenance and stated rights. Check the source page before reusing an image in a published project; not every historical image is automatically free of copyright restrictions.</div>
+              <h2>02 · Close-looking protocol</h2>
+              <p>Spend at least ten minutes with one object. Keep observation and interpretation separate. Record visual evidence before making claims about intention or meaning.</p>
+              <div class="analysis-prompt"><b>Describe:</b> What can you literally see? Identify format, medium, colour, shape, line, texture, type, alignment and spatial relationships.</div>
+              <div class="analysis-prompt"><b>Analyse:</b> Which elements dominate? How is hierarchy created? Where does the eye move first, next and last? What is repeated, contrasted, aligned or disrupted?</div>
+              <div class="analysis-prompt"><b>Interpret and qualify:</b> What message might the composition produce? Which historical facts support that reading? What cannot be established from the image alone?</div>
+              <h2>03 · Studio projects</h2>
+              <p>Complete the briefs in sequence. Save drafts and final outcomes in <a href="#" data-open="portfolio">your portfolio</a>. Each project should include a rationale connecting the brief, audience and visual decisions.</p>
+              <div class="project-list">
+                <article class="project-brief"><div class="project-no">01</div><div><h3>Identity system for a cultural institution</h3><p><b>Brief:</b> Choose a museum, gallery, library or cultural centre. Design a flexible identity for print, signage and digital communication.</p><ul><li>Write a one-sentence positioning statement and define two audience groups.</li><li>Establish three visual principles, a typographic direction and a considered colour system.</li><li>Create one core graphic device and show it across three applications.</li><li>Write a 300–400-word rationale explaining consistency, flexibility and accessibility.</li></ul><p><b>Deliverables:</b> research board, identity overview, three mock-ups and rationale.</p><button class="secondary" data-open="portfolio">Add outcomes to portfolio →</button></div></article>
+                <article class="project-brief"><div class="project-no">02</div><div><h3>One grid, three communication problems</h3><p><b>Brief:</b> Use a modular grid to design a cultural event poster, an editorial page and a mobile event announcement.</p><ul><li>Define margins, columns, gutters, baseline rhythm and alignment rules.</li><li>Keep the system consistent while adapting hierarchy to each format.</li><li>Annotate three decisions where the grid improves clarity, and one place where it limits expression.</li></ul><p><b>Deliverables:</b> grid diagram, three layouts and a 250-word comparative reflection.</p><button class="secondary" data-open="portfolio">Add outcomes to portfolio →</button></div></article>
+                <article class="project-brief"><div class="project-no">03</div><div><h3>Reinterpret a historical visual language</h3><p><b>Brief:</b> Select one archive reference. Create a contemporary response without merely copying its appearance.</p><ul><li>Identify its visual grammar: composition, geometry, colour, type and image-making.</li><li>Choose which principle to preserve, transform and reject.</li><li>Produce one finished poster and a side-by-side comparison with the source.</li><li>Write a 300-word critical note distinguishing influence from imitation.</li></ul><p><b>Deliverables:</b> annotated reference, process sheet, final poster and critical note.</p><button class="secondary" data-open="portfolio">Add outcomes to portfolio →</button></div></article>
+              </div>
+              <h2>04 · Assessment criteria</h2>
+              <table class="rubric"><thead><tr><th>Criterion</th><th>What strong work demonstrates</th><th>Weight</th></tr></thead><tbody><tr><td>Research &amp; context</td><td>Accurate references, relevant context and clear source credits.</td><td>20%</td></tr><tr><td>Visual analysis</td><td>Specific observations supported by visible evidence.</td><td>20%</td></tr><tr><td>Concept &amp; audience</td><td>A clear idea responding to the brief and intended users.</td><td>20%</td></tr><tr><td>Craft &amp; systems</td><td>Consistent typography, composition, hierarchy and execution.</td><td>25%</td></tr><tr><td>Reflection</td><td>Ability to explain, evaluate and revise design decisions.</td><td>15%</td></tr></tbody></table>
+              <div class="task"><h3>First visual analysis</h3><p>Choose one object. Write 150–200 words using description → analysis → interpretation → qualification.</p><textarea id="visualArchiveDraft" data-save="visualArchiveDraft" placeholder="Begin with observable evidence. Avoid evaluative words such as beautiful, modern or effective until you explain what produces that effect."></textarea><div class="row"><button data-action="save" data-target="visualArchiveDraft">Save analysis</button><span class="wordcount" id="visualArchiveDraftCount">0 words</span><span class="feedback" id="visualArchiveDraftFeedback"></span></div></div>
+            </div>
+          </section>
+
           <!-- DESIGN 01 -->
           <section class="panel" id="design01">
             <button class="back" data-open="design">
@@ -6492,9 +6566,10 @@
               <div class="ai-box">
                 <h3>Configuration</h3>
                 <p style="font-size: 13px; color: var(--muted)">
-                  Choose a provider. If you use a key, it is stored only in this
-                  browser. Public endpoints may be rate-limited or unavailable;
-                  if one fails, try another or add a free key.
+                  Choose a provider. A personal key is saved in this browser's
+                  local storage and sent to that provider with requests. Treat it
+                  like a password; it is excluded from exported backups. Public
+                  endpoints may be rate-limited or unavailable.
                 </p>
                 <div class="row">
                   <select
@@ -6843,10 +6918,15 @@
 
         function showPage(id) {
           panels.forEach(function (p) {
-            p.classList.toggle("active", p.id === id);
+            var active = p.id === id;
+            p.classList.toggle("active", active);
+            p.setAttribute("aria-hidden", active ? "false" : "true");
           });
           navButtons.forEach(function (b) {
-            b.classList.toggle("active", b.dataset.page === id);
+            var active = b.dataset.page === id;
+            b.classList.toggle("active", active);
+            if (active) b.setAttribute("aria-current", "page");
+            else b.removeAttribute("aria-current");
           });
           window.scrollTo({ top: 0, behavior: "instant" });
           if (id === "glossary") renderGlossary();
@@ -6959,6 +7039,7 @@
           "d05Notes",
           "d06Notes",
           "d07Notes",
+          "visualArchiveDraft",
         ];
         for (var i = 1; i <= 15; i++) {
           DRAFT_IDS.push("artEssay" + (i < 10 ? "0" + i : i));
@@ -7669,7 +7750,6 @@
             readingNotes: state.readingNotes,
             critiques: state.critiques,
             aiProvider: state.aiProvider,
-            aiKey: state.aiKey,
           };
           var blob = new Blob([JSON.stringify(data, null, 2)], {
             type: "application/json",
@@ -7704,7 +7784,7 @@
               state.readingNotes = data.readingNotes || [];
               state.critiques = data.critiques || [];
               state.aiProvider = data.aiProvider || "pollinations";
-              state.aiKey = data.aiKey || "";
+              // API credentials are deliberately not imported from backup files.
               saveState(state);
               restoreDrafts();
               updateProgress();
@@ -8193,6 +8273,12 @@
         /* init */
         restoreDrafts();
         updateProgress();
+        panels.forEach(function (p) {
+          p.setAttribute("aria-hidden", p.classList.contains("active") ? "false" : "true");
+        });
+        navButtons.forEach(function (b) {
+          if (b.classList.contains("active")) b.setAttribute("aria-current", "page");
+        });
         var hash = location.hash.replace("#", "");
         if (hash && document.getElementById(hash)) showPage(hash);
       })();
