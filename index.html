@@ -6737,10 +6737,18 @@
                     style="padding: 8px; border: 1px solid #ddd"
                   >
                     <option value="local">Built-in study coach (no key, works offline)</option>
+                    <option value="cloudflare">Cloudflare AI (no provider key)</option>
                     <option value="pollinations">Pollinations (online, API key)</option>
                     <option value="huggingface">Hugging Face Inference (token)</option>
                     <option value="gemini">Google Gemini (API key)</option>
                   </select>
+                </div>
+                <div class="ai-config" id="aiWorkerBox" style="display: none">
+                  <label for="aiWorkerUrl">Cloudflare Worker URL</label>
+                  <input type="url" id="aiWorkerUrl" placeholder="https://your-worker.your-subdomain.workers.dev" />
+                  <div style="font-size: 11px; margin-top: 4px">
+                    Paste this once after publishing the Worker from the repository. No model API key is needed in the browser.
+                  </div>
                 </div>
                 <div class="ai-config" id="aiKeyBox" style="display: none">
                   <label>API key (stored locally)</label>
@@ -7968,6 +7976,8 @@
           var prov = document.getElementById("aiProvider");
           var keyBox = document.getElementById("aiKeyBox");
           var keyInput = document.getElementById("aiKey");
+          var workerBox = document.getElementById("aiWorkerBox");
+          var workerInput = document.getElementById("aiWorkerUrl");
           var status = document.getElementById("aiStatus");
           if (!prov) return;
           if (state.aiProvider === "pollinations" && !state.aiKey) {
@@ -7977,21 +7987,26 @@
           if (!state.aiProvider) state.aiProvider = "local";
           prov.value = state.aiProvider;
           keyInput.value = state.aiKey || "";
-          keyBox.style.display = prov.value === "local" ? "none" : "block";
+          if (workerInput) workerInput.value = state.aiWorkerUrl || "";
+          keyBox.style.display = ["local","cloudflare"].includes(prov.value) ? "none" : "block";
+          if (workerBox) workerBox.style.display = prov.value === "cloudflare" ? "block" : "none";
           var messages = {
             local: "Built-in study coach is ready. No account, key or internet connection needed.",
+            cloudflare: state.aiWorkerUrl ? "Cloudflare AI is configured. No provider key is stored in this browser." : "Paste your published Cloudflare Worker URL below. No model API key is needed.",
             pollinations: state.aiKey ? "Pollinations selected. Your key is stored in this browser." : "Add a Pollinations secret key to use online generation.",
             huggingface: state.aiKey ? "Hugging Face selected. Your token is stored in this browser." : "Add a Hugging Face token to use online generation.",
             gemini: state.aiKey ? "Google Gemini selected. Your key is stored in this browser." : "Add a Gemini API key to use online generation."
           };
           status.textContent = messages[prov.value] || "Choose a provider.";
-          status.className = "ai-status " + (prov.value === "local" || state.aiKey ? "ok" : "");
+          status.className = "ai-status " + (prov.value === "local" || (prov.value === "cloudflare" && state.aiWorkerUrl) || state.aiKey ? "ok" : "");
         }
         function saveAIConfig() {
           var prov = document.getElementById("aiProvider");
           var keyInput = document.getElementById("aiKey");
+          var workerInput = document.getElementById("aiWorkerUrl");
           state.aiProvider = prov.value;
           state.aiKey = keyInput.value.trim();
+          state.aiWorkerUrl = workerInput ? workerInput.value.trim().replace(/\/$/, "") : (state.aiWorkerUrl || "");
           saveState(state);
           renderAIConfig();
         }
@@ -8098,6 +8113,30 @@
           var key = state.aiKey || "";
           if (provider === "pollinations" && !key) provider = "local";
           if (provider === "local") return localStudyCoach(question, context, "");
+          if (provider === "cloudflare") {
+            var workerUrl = (state.aiWorkerUrl || "").trim().replace(/\/$/, "");
+            if (!workerUrl) return localStudyCoach(question, context, "Add your Cloudflare Worker URL in AI Assistant configuration first.");
+            try {
+              var workerController = new AbortController();
+              var workerTimer = setTimeout(function(){workerController.abort();},45000);
+              var workerResponse;
+              try {
+                workerResponse = await fetch(workerUrl + "/ask", {
+                  method:"POST",
+                  headers:{"Content-Type":"application/json"},
+                  body:JSON.stringify({question:String(question || ""),context:String(context || ""),courseContext:getDesignCourseText()}),
+                  signal:workerController.signal
+                });
+              } finally { clearTimeout(workerTimer); }
+              var workerData = await workerResponse.json().catch(function(){return {};});
+              if (!workerResponse.ok) throw new Error(workerData.error || ("Worker HTTP " + workerResponse.status));
+              if (!workerData.answer) throw new Error("The Worker returned an empty answer.");
+              return workerData.answer;
+            } catch (workerError) {
+              var workerReason = workerError.name === "AbortError" ? "Cloudflare request timed out after 45 seconds." : workerError.message;
+              return localStudyCoach(question, context, "Cloudflare AI: " + workerReason);
+            }
+          }
           var system = "You are a rigorous but supportive university tutor in graphic design history and visual culture. Answer in clear English. Use the supplied course material when relevant. For essays, critique the student's actual argument with evidence; do not invent quotations, sources, dates or artwork details. Do not write the assignment for the student.";
           var courseContext = getDesignCourseText();
           var messages = [
@@ -8309,7 +8348,7 @@
         });
 
         document.addEventListener("change", function (e) {
-          if (e.target.id === "aiProvider" || e.target.id === "aiKey") {
+          if (e.target.id === "aiProvider" || e.target.id === "aiKey" || e.target.id === "aiWorkerUrl") {
             saveAIConfig();
           }
           if (e.target.id === "importFile" && e.target.files[0]) {
