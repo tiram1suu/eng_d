@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Design University — Visual Culture & Design</title>
+    <title>Design University - Visual Culture & Design</title>
     <style>
       :root {
         --ink: #191919;
@@ -30,6 +30,9 @@
         color: var(--ink);
         font: 15px/1.62 var(--sans);
       }
+      body.nav-open {
+        overflow: hidden;
+      }
       button,
       input,
       textarea,
@@ -45,7 +48,7 @@
         min-height: 100vh;
       }
 
-      /* sidebar */
+      /* sidebar desktop */
       aside {
         border-right: 1px solid var(--line);
         padding: 24px 18px;
@@ -54,6 +57,13 @@
         height: 100vh;
         overflow: auto;
         background: #fff;
+        z-index: 40;
+      }
+      .sidebar-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 10px;
       }
       .brand {
         font-size: 13px;
@@ -68,6 +78,21 @@
         font-weight: 500;
         letter-spacing: 0.14em;
         margin-top: 5px;
+      }
+      .nav-close {
+        display: none;
+        border: 0;
+        background: var(--soft);
+        color: var(--ink);
+        width: 36px;
+        height: 36px;
+        border-radius: 4px;
+        font-size: 18px;
+        line-height: 1;
+        flex-shrink: 0;
+      }
+      .nav-overlay {
+        display: none;
       }
       .profile {
         margin: 28px 0 20px;
@@ -143,6 +168,7 @@
         color: #999;
       }
 
+      /* topbar */
       main {
         min-width: 0;
       }
@@ -161,15 +187,45 @@
         color: var(--ink);
         font-weight: 600;
       }
+      .topbar .tb-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+      .topbar .tb-title {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
       .topbar .top-progress {
         display: none;
         align-items: center;
         gap: 8px;
-        min-width: 140px;
+        min-width: 120px;
+        flex: 0 0 auto;
       }
       .topbar .top-progress .track {
         flex: 1;
         margin: 0;
+      }
+      .nav-toggle {
+        display: none;
+        border: 1px solid var(--line);
+        background: #fff;
+        color: var(--ink);
+        height: 36px;
+        padding: 0 10px;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: 600;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+      }
+      .nav-toggle span {
+        font-size: 15px;
+        line-height: 1;
       }
       .content {
         max-width: 1060px;
@@ -203,7 +259,7 @@
       .hero-meta {
         display: flex;
         flex-wrap: wrap;
-        gap: 22px;
+        gap: 12px 22px;
         margin-top: 22px;
         font-size: 11px;
         text-transform: uppercase;
@@ -446,7 +502,8 @@
         resize: vertical;
         font: 14px/1.5 var(--sans);
       }
-      .task .row {
+      .task .row,
+      .ai-box .row {
         display: flex;
         flex-wrap: wrap;
         gap: 10px;
@@ -576,24 +633,35 @@
         color: #999;
       }
 
-      table.rubric {
+      table.rubric,
+      .sched-table {
         width: 100%;
         border-collapse: collapse;
         font-size: 13px;
         margin: 14px 0 20px;
       }
       table.rubric th,
-      table.rubric td {
+      table.rubric td,
+      .sched-table th,
+      .sched-table td {
         border: 1px solid var(--line);
         padding: 8px 10px;
         text-align: left;
         vertical-align: top;
       }
-      table.rubric th {
+      table.rubric th,
+      .sched-table th {
         background: var(--soft);
         font-size: 11px;
         letter-spacing: 0.06em;
         text-transform: uppercase;
+      }
+      .sched-table tr.done td {
+        opacity: 0.55;
+        text-decoration: line-through;
+      }
+      .sched-table input[type="checkbox"] {
+        margin-right: 6px;
       }
 
       .trainer {
@@ -617,35 +685,6 @@
         margin-top: 8px;
       }
 
-      /* schedule */
-      .sched-table {
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 13px;
-        margin: 14px 0;
-      }
-      .sched-table th,
-      .sched-table td {
-        border: 1px solid var(--line);
-        padding: 8px 10px;
-        text-align: left;
-        vertical-align: top;
-      }
-      .sched-table th {
-        background: var(--soft);
-        font-size: 11px;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-      }
-      .sched-table tr.done td {
-        opacity: 0.55;
-        text-decoration: line-through;
-      }
-      .sched-table input[type="checkbox"] {
-        margin-right: 6px;
-      }
-
-      /* portfolio */
       .portfolio-grid {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -684,7 +723,6 @@
         padding: 5px 8px;
       }
 
-      /* vocab user */
       .vocab-user-row {
         border-top: 1px solid var(--line);
         padding: 10px 0;
@@ -717,7 +755,6 @@
         color: var(--accent);
       }
 
-      /* reading notes */
       .rn-row {
         border-top: 1px solid var(--line);
         padding: 12px 0;
@@ -743,7 +780,6 @@
         margin-top: 4px;
       }
 
-      /* critique */
       .critique-row {
         border: 1px solid var(--line);
         padding: 14px;
@@ -755,6 +791,7 @@
         gap: 10px;
         font-size: 12px;
         color: var(--muted);
+        flex-wrap: wrap;
       }
       .critique-row .field {
         margin-top: 8px;
@@ -767,10 +804,9 @@
         color: var(--muted);
       }
 
-      /* tracker */
       .tracker-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
         gap: 12px;
         margin: 16px 0;
       }
@@ -788,7 +824,6 @@
         color: var(--muted);
       }
 
-      /* AI */
       .ai-box {
         border: 1px solid var(--line);
         padding: 16px;
@@ -839,46 +874,107 @@
         font-size: 11px;
       }
 
-      @media (max-width: 820px) {
+      /* mobile drawer */
+      @media (max-width: 860px) {
         .shell {
           display: block;
         }
         aside {
-          height: auto;
-          position: relative;
-          border-right: 0;
-          border-bottom: 1px solid var(--line);
-          padding: 14px 18px;
+          position: fixed;
+          top: 0;
+          left: 0;
+          bottom: 0;
+          width: min(86vw, 320px);
+          height: 100dvh;
+          transform: translateX(-105%);
+          transition: transform 0.26s cubic-bezier(0.2, 0.7, 0.2, 1);
+          border-right: 1px solid var(--line);
+          border-bottom: 0;
+          padding: 18px 18px 28px;
+          box-shadow: 0 12px 40px rgba(0, 0, 0, 0.16);
+          overflow-y: auto;
+          background: #fff;
+          z-index: 60;
+        }
+        body.nav-open aside {
+          transform: translateX(0);
+        }
+        .nav-overlay {
+          display: block;
+          position: fixed;
+          inset: 0;
+          background: rgba(18, 18, 18, 0.42);
+          opacity: 0;
+          pointer-events: none;
+          transition: opacity 0.22s;
+          z-index: 50;
+        }
+        body.nav-open .nav-overlay {
+          opacity: 1;
+          pointer-events: auto;
+        }
+        .nav-close {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+        }
+        .profile {
+          display: block;
+          margin: 20px 0 16px;
+        }
+        .progressbox {
+          display: block;
         }
         nav {
-          display: flex;
-          gap: 5px;
-          overflow: auto;
-          padding-bottom: 4px;
+          display: block;
+          padding-bottom: 10px;
         }
-        nav .navlabel,
-        .profile,
-        .progressbox {
-          display: none;
+        nav .navlabel {
+          display: block;
         }
         nav button {
-          white-space: nowrap;
-          width: auto;
-          font-size: 12px;
-          padding: 6px 9px;
+          white-space: normal;
+          width: 100%;
+          font-size: 14px;
+          padding: 9px 10px;
         }
-        .brand small {
-          display: inline;
-          margin-left: 8px;
+        .nav-toggle {
+          display: inline-flex;
         }
         .topbar {
-          height: 48px;
+          height: 52px;
+          padding: 0 14px;
+          gap: 10px;
+        }
+        .topbar .tb-title {
+          font-size: 11px;
+        }
+        .topbar .tb-title .tb-sep,
+        .topbar .tb-title #date {
+          display: none;
         }
         .topbar .top-progress {
           display: flex;
+          min-width: 72px;
         }
         .content {
-          padding-top: 28px;
+          padding: 26px 16px 80px;
+        }
+        h1 {
+          font-size: clamp(32px, 9vw, 44px);
+          margin: 12px 0;
+        }
+        .lesson-head h1 {
+          font-size: clamp(28px, 7.6vw, 40px);
+        }
+        .lesson-head .deck {
+          font-size: 17px;
+        }
+        .sectionhead {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 4px;
+          margin: 28px 0 12px;
         }
         .coursegrid {
           grid-template-columns: 1fr;
@@ -888,19 +984,50 @@
           grid-template-columns: 1fr;
           gap: 3px;
         }
-        .sectionhead {
-          flex-direction: column;
-          align-items: flex-start;
-          gap: 4px;
-        }
         .vocab-user-row {
+          grid-template-columns: 1fr;
+          gap: 6px;
+        }
+        .task {
+          padding: 15px;
+        }
+        .task button,
+        .primary,
+        .secondary {
+          min-height: 42px;
+          padding: 10px 14px;
+        }
+        .hero-meta {
+          gap: 8px 14px;
+        }
+        .list li {
+          flex-direction: column;
+          gap: 4px;
+          align-items: flex-start;
+        }
+        .portfolio-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+        .tracker-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+        table.rubric,
+        .sched-table {
+          display: block;
+          overflow-x: auto;
+          white-space: nowrap;
+        }
+      }
+      @media (max-width: 420px) {
+        .portfolio-grid,
+        .tracker-grid {
           grid-template-columns: 1fr;
         }
       }
-
       @media print {
         aside,
         .topbar,
+        .nav-overlay,
         .back,
         .task button,
         .primary,
@@ -909,7 +1036,8 @@
         .filters,
         .search,
         .progressbox,
-        .ai-box {
+        .ai-box,
+        .nav-toggle {
           display: none !important;
         }
         .shell {
@@ -941,10 +1069,21 @@
     </style>
   </head>
   <body>
+    <div class="nav-overlay" id="navOverlay"></div>
     <div class="shell">
-      <aside>
-        <div class="brand">
-          DESIGN UNIVERSITY<small>Visual Culture & Design · Term I</small>
+      <aside id="sidebar" aria-label="Main navigation">
+        <div class="sidebar-head">
+          <div class="brand">
+            DESIGN UNIVERSITY<small>Visual Culture &amp; Design · Term I</small>
+          </div>
+          <button
+            class="nav-close"
+            id="navClose"
+            type="button"
+            aria-label="Close menu"
+          >
+            ✕
+          </button>
         </div>
         <div class="profile">
           <div class="eyebrow">Programme</div>
@@ -997,9 +1136,25 @@
 
       <main>
         <div class="topbar">
-          <span
-            ><b>DESIGN UNIVERSITY</b> · TERM I · <span id="date"></span
-          ></span>
+          <div class="tb-left">
+            <button
+              class="nav-toggle"
+              id="navToggle"
+              type="button"
+              aria-label="Open menu"
+              aria-controls="sidebar"
+              aria-expanded="false"
+            >
+              <span>☰</span> Menu
+            </button>
+            <span class="tb-title">
+              <b>DESIGN UNIVERSITY</b><span class="tb-sep"> · </span>TERM I<span
+                class="tb-sep"
+              >
+                · </span
+              ><span id="date"></span>
+            </span>
+          </div>
           <span class="top-progress">
             <span id="topProgressText">0/8</span>
             <span class="track"><span id="topProgressBar"></span></span>
@@ -1062,7 +1217,7 @@
               <li>
                 <span
                   ><a href="#" data-open="design01"
-                    >Design Lecture 01 — Before Graphic Design</a
+                    >Design Lecture 01 - Before Graphic Design</a
                   ><br /><span class="muted"
                     >Reading: manuscript culture, movable type, trade
                     cards.</span
@@ -1072,7 +1227,7 @@
               <li>
                 <span
                   ><a href="#" data-open="seminars"
-                    >Seminar 01 — Close-looking protocol</a
+                    >Seminar 01 - Close-looking protocol</a
                   ><br /><span class="muted"
                     >Five minutes of description before interpretation.</span
                   ></span
@@ -1116,7 +1271,7 @@
             </div>
           </section>
 
-          <!-- ART HISTORY (unchanged content, shortened here for brevity — full content is in the previous version) -->
+          <!-- ART HISTORY -->
           <section class="panel" id="art">
             <button class="back" data-open="home">← Campus overview</button>
             <div class="lesson-head">
@@ -1319,9 +1474,9 @@
                 </p>
               </div>
 
-              <!-- ================= LECTURE 01 ================= -->
+              <!-- L01 -->
               <h2>
-                Lecture 01 — Learning to look: the grammar of visual analysis
+                Lecture 01 - Learning to look: the grammar of visual analysis
               </h2>
               <p>
                 Before we begin naming movements, artists and dates, we need a
@@ -1330,7 +1485,6 @@
                 separating what is visibly present from what we infer, and then
                 asking how the formal decisions produce meaning.
               </p>
-
               <h3>1. Description before interpretation</h3>
               <p>
                 Start with the object’s observable properties. What is its
@@ -1348,7 +1502,6 @@
                 that a painting “foregrounds the figure” is more precise than
                 saying that the figure is “important”.
               </p>
-
               <h3>2. Composition: the organisation of attention</h3>
               <p>
                 Composition is the arrangement of visual elements within a
@@ -1365,7 +1518,6 @@
                 necessarily distribute attention evenly. It may deliberately
                 create a dominant focal point and subordinate everything else.
               </p>
-
               <h3>3. Colour, light and surface</h3>
               <p>
                 Colour can be described through hue, value and saturation. Hue
@@ -1378,12 +1530,11 @@
               <p>
                 Light can model volume, establish atmosphere, direct attention
                 or carry theological and political significance. Texture may be
-                actual — a property of the material surface — or implied through
+                actual - a property of the material surface - or implied through
                 representation. The distinction matters: the tactile roughness
                 of a fresco wall is not the same thing as a painted illusion of
                 rough stone.
               </p>
-
               <h3>4. Scale, proportion and perspective</h3>
               <p>
                 Scale is not simply physical size. It is also a relationship:
@@ -1401,19 +1552,17 @@
                 suggests distance through shifts in contrast, detail and colour.
                 Neither is a neutral or inevitable way of depicting space.
               </p>
-
               <h3>5. Iconography: how images become legible</h3>
               <p>
                 Iconography is the study of subject matter and conventional
-                meanings in images. Attributes — objects, gestures, clothing,
-                animals, colours or settings — help identify figures and
+                meanings in images. Attributes - objects, gestures, clothing,
+                animals, colours or settings - help identify figures and
                 narratives. A halo, a key, a book, a particular animal or a
                 specific hand gesture may carry meaning within a religious or
                 cultural tradition. Iconographic interpretation requires
                 knowledge of that tradition; guessing from visual resemblance
                 alone is unreliable.
               </p>
-
               <h3>6. Materials and techniques shape meaning</h3>
               <p>
                 A fresco is painted onto fresh, wet plaster, so the artist must
@@ -1426,13 +1575,11 @@
                 introduces a mechanically mediated relationship to light, time
                 and evidence.
               </p>
-
               <blockquote>
                 To interpret an artwork, move from what you can demonstrate to
                 what you can argue. Description is not the enemy of
                 interpretation; it is its foundation.
               </blockquote>
-
               <h2>Seminar: a repeatable close-looking protocol</h2>
               <p>
                 Choose one artwork and spend five minutes describing it without
@@ -1449,7 +1596,6 @@
                   interpretation → qualification</i
                 >.
               </p>
-
               <h2>Vocabulary for precise visual thinking</h2>
               <div class="vocab">
                 <div class="vocabrow">
@@ -1510,7 +1656,6 @@
                   >
                 </div>
               </div>
-
               <div class="task">
                 <h3>Written assignment · 250–350 words</h3>
                 <p>
@@ -1549,7 +1694,6 @@
                   style="display: none"
                 ></div>
               </div>
-
               <div
                 class="task quiz"
                 data-quiz="artq1"
@@ -1578,9 +1722,9 @@
                 <div class="feedback"></div>
               </div>
 
-              <!-- ================= LECTURE 02 ================= -->
+              <!-- L02 -->
               <h2>
-                Lecture 02 — The Ancient Near East and Egypt: images, order and
+                Lecture 02 - The Ancient Near East and Egypt: images, order and
                 power
               </h2>
               <p class="deck" style="font: 19px/1.45 var(--serif); color: #555">
@@ -1588,7 +1732,6 @@
                 decorative. They helped organise authority, ritual, memory,
                 labour and the relationship between human beings and the divine.
               </p>
-
               <h3>1. The city as a visual invention</h3>
               <p>
                 In the ancient Near East, the growth of cities transformed the
@@ -1610,7 +1753,6 @@
                 goods, recording transactions, managing resources and preserving
                 information.
               </p>
-
               <h3>
                 2. Mesopotamian images and the representation of authority
               </h3>
@@ -1646,7 +1788,6 @@
                 other figures were differentiated through posture, scale,
                 costume and action.
               </p>
-
               <h3>
                 3. Ancient Egypt: permanence, afterlife and the ordered image
               </h3>
@@ -1681,7 +1822,6 @@
                 rhythm and clarity are built into the composition. These are
                 formal choices with social and ideological consequences.
               </p>
-
               <h3>
                 4. Architecture, materials and the experience of permanence
               </h3>
@@ -1704,7 +1844,6 @@
                 identify figures, articulate symbolic relationships and enliven
                 architectural surfaces.
               </p>
-
               <h3>5. A designer’s reading</h3>
               <p>
                 For contemporary designers, the ancient Near East and Egypt
@@ -1723,7 +1862,6 @@
                 representational system for a universal standard. Ask instead
                 what the image is designed to make visible, and for whom.
               </div>
-
               <h3>Key vocabulary</h3>
               <div class="vocab">
                 <div class="vocabrow">
@@ -1769,7 +1907,6 @@
                   >
                 </div>
               </div>
-
               <div class="task">
                 <h3>Written assignment · 500–700 words</h3>
                 <p>
@@ -1809,9 +1946,9 @@
                 ></div>
               </div>
 
-              <!-- ================= LECTURE 03 ================= -->
+              <!-- L03 -->
               <h2>
-                Lecture 03 — The Aegean and Ancient Greece: the body, the city
+                Lecture 03 - The Aegean and Ancient Greece: the body, the city
                 and the ideal
               </h2>
               <p class="deck" style="font: 19px/1.45 var(--serif); color: #555">
@@ -1820,7 +1957,6 @@
                 of the body, civic identity, beauty and public life shaped
                 artistic form.
               </p>
-
               <h3>1. Before classical Greece: Minoan and Mycenaean worlds</h3>
               <p>
                 The Aegean was home to interconnected cultures long before the
@@ -1843,7 +1979,6 @@
                 exchange, but they should not be collapsed into a single Aegean
                 style.
               </p>
-
               <h3>2. The Greek city-state and the public image</h3>
               <p>
                 In the Archaic and Classical periods, the polis became a central
@@ -1866,7 +2001,6 @@
                 slender profile; Corinthian is distinguished by elaborate
                 foliage capitals.
               </p>
-
               <h3>3. Sculpture and the changing representation of the body</h3>
               <p>
                 Archaic kouroi and korai often display frontal poses, patterned
@@ -1889,7 +2023,6 @@
                 citizenship, heroism and the relationship between physical and
                 moral excellence.
               </p>
-
               <h3>4. Pottery as narrative and social evidence</h3>
               <p>
                 Greek pottery offers an unusually rich record of myth, daily
@@ -1910,7 +2043,6 @@
                 both the image and the vessel: its shape, scale, handling, use
                 and position in social life.
               </p>
-
               <h3>5. Hellenistic art: drama, movement and varied experience</h3>
               <p>
                 After the conquests of Alexander the Great, Hellenistic kingdoms
@@ -1927,7 +2059,6 @@
                 civic, athletic, divine, heroic, youthful or imperial. Beauty is
                 historically variable, not a timeless property.
               </div>
-
               <h3>Key vocabulary</h3>
               <div class="vocab">
                 <div class="vocabrow">
@@ -1965,7 +2096,6 @@
                   >
                 </div>
               </div>
-
               <div class="task">
                 <h3>Written assignment · 500–700 words</h3>
                 <p>
@@ -2003,9 +2133,9 @@
                 ></div>
               </div>
 
-              <!-- ================= LECTURE 04 ================= -->
+              <!-- L04 -->
               <h2>
-                Lecture 04 — Rome: engineering, portraiture and the image of
+                Lecture 04 - Rome: engineering, portraiture and the image of
                 empire
               </h2>
               <p class="deck" style="font: 19px/1.45 var(--serif); color: #555">
@@ -2013,7 +2143,6 @@
                 architecture and public imagery into instruments of civic life,
                 commemoration and imperial communication.
               </p>
-
               <h3>1. Adaptation rather than simple imitation</h3>
               <p>
                 Roman art developed through sustained contact with Etruscan,
@@ -2025,7 +2154,6 @@
                 urban infrastructure and the public representation of political
                 authority.
               </p>
-
               <h3>2. Architecture as infrastructure and spectacle</h3>
               <p>
                 The arch, vault and concrete construction enabled Roman
@@ -2046,7 +2174,6 @@
                 commercial and political functions into a highly charged urban
                 environment.
               </p>
-
               <h3>3. Portraiture and the politics of likeness</h3>
               <p>
                 Roman portraiture could emphasise age, experience and individual
@@ -2066,7 +2193,6 @@
                 compressed political identity into a format that could travel
                 widely.
               </p>
-
               <h3>4. Relief sculpture and historical narrative</h3>
               <p>
                 Roman reliefs often combine narrative, commemoration and
@@ -2077,7 +2203,6 @@
                 constructed accounts, not transparent records. They select, omit
                 and arrange events to produce a particular interpretation.
               </p>
-
               <h3>
                 5. Domestic interiors and the visual life of the household
               </h3>
@@ -2097,7 +2222,6 @@
                 communicates differently, but together they establish a
                 recognisable image of authority.
               </div>
-
               <h3>Key vocabulary</h3>
               <div class="vocab">
                 <div class="vocabrow">
@@ -2129,7 +2253,6 @@
                   >
                 </div>
               </div>
-
               <div class="task">
                 <h3>Written assignment · 600 words</h3>
                 <p>
@@ -2168,9 +2291,9 @@
                 ></div>
               </div>
 
-              <!-- ================= LECTURE 05 ================= -->
+              <!-- L05 -->
               <h2>
-                Lecture 05 — Byzantium and the Islamic worlds: sacred space and
+                Lecture 05 - Byzantium and the Islamic worlds: sacred space and
                 the image beyond the figure
               </h2>
               <p class="deck" style="font: 19px/1.45 var(--serif); color: #555">
@@ -2178,7 +2301,6 @@
                 culture that moves beyond the assumption that representation
                 must centre on naturalistic human figures.
               </p>
-
               <h3>1. Byzantium: image, ritual and presence</h3>
               <p>
                 Byzantine visual culture developed from the eastern Roman world
@@ -2206,7 +2328,6 @@
                 divine itself. The debate concerned theology, authority and the
                 proper relationship between matter and spirit.
               </p>
-
               <h3>2. The Islamic worlds: calligraphy, geometry and ornament</h3>
               <p>
                 Islamic visual cultures emerged across a vast and diverse
@@ -2238,7 +2359,6 @@
                 specific site and historical context rather than rely on generic
                 labels such as “Islamic style”.
               </p>
-
               <h3>3. Exchange, translation and connected histories</h3>
               <p>
                 Byzantine and Islamic societies were connected through
@@ -2254,7 +2374,6 @@
                 though it named a coherent artistic tradition. Name the region,
                 community, period and medium whenever the evidence allows.
               </div>
-
               <h3>Key vocabulary</h3>
               <div class="vocab">
                 <div class="vocabrow">
@@ -2286,7 +2405,6 @@
                   >
                 </div>
               </div>
-
               <div class="task">
                 <h3>Written assignment · 600–800 words</h3>
                 <p>
@@ -2325,9 +2443,9 @@
                 ></div>
               </div>
 
-              <!-- ================= LECTURE 06 ================= -->
+              <!-- L06 -->
               <h2>
-                Lecture 06 — Medieval Europe and Rus’: images, institutions and
+                Lecture 06 - Medieval Europe and Rus’: images, institutions and
                 the built environment
               </h2>
               <p class="deck" style="font: 19px/1.45 var(--serif); color: #555">
@@ -2335,7 +2453,6 @@
                 the Renaissance. It was a period of extraordinary technical,
                 intellectual and visual invention.
               </p>
-
               <h3>1. The social life of medieval images</h3>
               <p>
                 Medieval visual culture was produced in monasteries, courts,
@@ -2346,7 +2463,6 @@
                 rather than through independent pictures in galleries. The
                 setting shaped the way an image was seen and understood.
               </p>
-
               <h3>
                 2. Romanesque architecture and the experience of the church
               </h3>
@@ -2368,7 +2484,6 @@
                 The sculpture was not a freestanding object forced into a
                 building; it was designed in relation to the building.
               </p>
-
               <h3>3. Gothic architecture: structure, light and height</h3>
               <p>
                 Gothic architecture developed through experiments in structural
@@ -2388,7 +2503,6 @@
                 therefore embodied a long-term social commitment as well as an
                 architectural ambition.
               </p>
-
               <h3>4. Manuscripts, workshops and the skilled hand</h3>
               <p>
                 Illuminated manuscripts combine writing, image, ornament and
@@ -2400,7 +2514,6 @@
                 interface, provided we do not erase the differences between
                 medieval manuscript culture and modern digital systems.
               </p>
-
               <h3>5. Medieval Rus’ and the Orthodox visual world</h3>
               <p>
                 The visual culture of medieval Rus’ developed through local
@@ -2426,7 +2539,6 @@
                 of attention does each invite? How do architecture, light, text
                 and ritual shape the viewer’s encounter?
               </div>
-
               <h3>Key vocabulary</h3>
               <div class="vocab">
                 <div class="vocabrow">
@@ -2458,7 +2570,6 @@
                   >
                 </div>
               </div>
-
               <div class="task">
                 <h3>Written assignment · 600–800 words</h3>
                 <p>
@@ -2497,9 +2608,9 @@
                 ></div>
               </div>
 
-              <!-- ================= LECTURE 07 ================= -->
+              <!-- L07 -->
               <h2>
-                Lecture 07 — The Renaissance: humanism, perspective and the
+                Lecture 07 - The Renaissance: humanism, perspective and the
                 making of the artist
               </h2>
               <p class="deck" style="font: 19px/1.45 var(--serif); color: #555">
@@ -2508,7 +2619,6 @@
                 transformations, shaped by classical learning, religious
                 institutions, commerce, politics and artistic experimentation.
               </p>
-
               <h3>1. What does “Renaissance” mean?</h3>
               <p>
                 The term Renaissance refers to a period and a set of cultural
@@ -2520,7 +2630,6 @@
                 ways. Medieval traditions did not simply disappear; they
                 remained active within Renaissance practice.
               </p>
-
               <h3>2. Humanism, patronage and the workshop</h3>
               <p>
                 Renaissance humanism placed renewed emphasis on the study of
@@ -2528,8 +2637,8 @@
                 did not necessarily mean rejecting religion. Rather, humanist
                 learning could shape the interpretation of scripture, the
                 education of elites and the representation of human experience.
-                Patrons — including religious institutions, rulers, guilds and
-                wealthy families — commissioned works that expressed devotion,
+                Patrons - including religious institutions, rulers, guilds and
+                wealthy families - commissioned works that expressed devotion,
                 prestige, political ambition and cultural refinement.
               </p>
               <p>
@@ -2541,7 +2650,6 @@
                 knowledge and the management of commissions. The workshop was a
                 site of production and learning.
               </p>
-
               <h3>3. Perspective and the construction of space</h3>
               <p>
                 Linear perspective offered a geometrical method for organising
@@ -2560,7 +2668,6 @@
                 observation. A painting can use perspective selectively, combine
                 it with symbolic scale or deliberately disrupt it.
               </p>
-
               <h3>4. The body, anatomy and classical models</h3>
               <p>
                 Renaissance artists studied ancient sculpture, human anatomy,
@@ -2571,7 +2678,6 @@
                 representations differed according to gender, social status,
                 religious subject, region and patronage.
               </p>
-
               <h3>
                 5. Northern Renaissance: material precision and symbolic detail
               </h3>
@@ -2585,7 +2691,6 @@
                 merely technical virtuosity; objects could carry social,
                 devotional and symbolic meanings.
               </p>
-
               <h3>6. The changing status of the artist</h3>
               <p>
                 Across the Renaissance, some artists gained increased social
@@ -2603,7 +2708,6 @@
                 mean: anatomical, spatial, material, psychological, historical
                 or symbolic. Different works pursue different kinds of truth.
               </div>
-
               <h3>Key vocabulary</h3>
               <div class="vocab">
                 <div class="vocabrow">
@@ -2642,7 +2746,6 @@
                   >
                 </div>
               </div>
-
               <div class="task">
                 <h3>Written assignment · 700–900 words</h3>
                 <p>
@@ -2681,9 +2784,9 @@
                 ></div>
               </div>
 
-              <!-- ================= LECTURE 08 ================= -->
+              <!-- L08 -->
               <h2>
-                Lecture 08 — Baroque: movement, theatricality and persuasion
+                Lecture 08 - Baroque: movement, theatricality and persuasion
               </h2>
               <p class="deck" style="font: 19px/1.45 var(--serif); color: #555">
                 c. 1600–1750. Baroque art turns the image into an event.
@@ -2691,7 +2794,6 @@
                 immersive space make the viewer feel addressed rather than
                 merely invited to observe.
               </p>
-
               <h3>1. A contested label</h3>
               <p>
                 “Baroque” is a broad historical and stylistic term applied to
@@ -2710,7 +2812,6 @@
                 or private collecting. Its persuasive force depended on where it
                 was placed and who encountered it.
               </p>
-
               <h3>2. Composition as an unfolding event</h3>
               <p>
                 Baroque compositions frequently create a sense of action
@@ -2730,7 +2831,6 @@
                 vague mood; it is a carefully organised relationship between
                 bodies, light, viewpoint and attention.
               </p>
-
               <h3>3. Light, shadow and emotional address</h3>
               <p>
                 Chiaroscuro describes the modelling of form through contrasts of
@@ -2748,7 +2848,6 @@
                 lighting is merely atmospheric. It can function as a
                 theological, emotional or rhetorical device.
               </p>
-
               <h3>4. Architecture and the choreography of space</h3>
               <p>
                 Baroque architecture often combines curved surfaces, complex
@@ -2760,7 +2859,6 @@
                 source or a carefully staged approach could shape an experience
                 of revelation and grandeur.
               </p>
-
               <h3>5. Court culture and the public image of power</h3>
               <p>
                 At royal and aristocratic courts, portraiture, ceremonial
@@ -2777,7 +2875,6 @@
                 create that path. Then explain how this visual choreography
                 supports the subject or purpose.
               </div>
-
               <h3>Key vocabulary</h3>
               <div class="vocab">
                 <div class="vocabrow">
@@ -2816,7 +2913,6 @@
                   >
                 </div>
               </div>
-
               <div class="task">
                 <h3>Written assignment · 600–800 words</h3>
                 <p>
@@ -2855,9 +2951,9 @@
                 ></div>
               </div>
 
-              <!-- ================= LECTURE 09 ================= -->
+              <!-- L09 -->
               <h2>
-                Lecture 09 — Classicism, Rococo and the Enlightenment: taste,
+                Lecture 09 - Classicism, Rococo and the Enlightenment: taste,
                 reason and the public
               </h2>
               <p class="deck" style="font: 19px/1.45 var(--serif); color: #555">
@@ -2865,7 +2961,6 @@
                 ideas of order, pleasure, knowledge, civic virtue and social
                 refinement.
               </p>
-
               <h3>1. Classicism as an ideal of order</h3>
               <p>
                 Classicism refers to the renewed use of ancient Greek and Roman
@@ -2886,7 +2981,6 @@
                 understood as an institutional value system, not an objective
                 measure of artistic quality.
               </p>
-
               <h3>2. Rococo: intimacy, ornament and sociability</h3>
               <p>
                 Rococo developed in the early eighteenth century, particularly
@@ -2905,7 +2999,6 @@
                 relationship between painting and furniture all contribute to a
                 designed environment.
               </p>
-
               <h3>3. The Enlightenment and the public sphere</h3>
               <p>
                 The Enlightenment was not a single doctrine but a diverse set of
@@ -2925,7 +3018,6 @@
                 knowledge is being communicated, and what assumptions are built
                 into the message?
               </p>
-
               <h3>4. Neoclassicism and the language of civic virtue</h3>
               <p>
                 In the later eighteenth century, Neoclassicism drew on
@@ -2949,7 +3041,6 @@
                 terms express. Taste is shaped by institutions, class, education
                 and cultural power.
               </div>
-
               <h3>Key vocabulary</h3>
               <div class="vocab">
                 <div class="vocabrow">
@@ -2988,7 +3079,6 @@
                   >
                 </div>
               </div>
-
               <div class="task">
                 <h3>Written assignment · 700 words</h3>
                 <p>
@@ -3026,9 +3116,9 @@
                 ></div>
               </div>
 
-              <!-- ================= LECTURE 10 ================= -->
+              <!-- L10 -->
               <h2>
-                Lecture 10 — Romanticism: the sublime, the individual and the
+                Lecture 10 - Romanticism: the sublime, the individual and the
                 modern world
               </h2>
               <p class="deck" style="font: 19px/1.45 var(--serif); color: #555">
@@ -3037,7 +3127,6 @@
                 experience. It explored emotion, imagination, nature, history
                 and political upheaval.
               </p>
-
               <h3>1. Romanticism is not one style</h3>
               <p>
                 Romanticism emerged across different European contexts in the
@@ -3048,7 +3137,6 @@
                 weather; others explored medieval history, national identity,
                 revolutionary events or the psychological life of individuals.
               </p>
-
               <h3>2. The sublime and the limits of control</h3>
               <p>
                 The sublime describes an experience of overwhelming scale, power
@@ -3066,7 +3154,6 @@
                 overwhelming magnitude. These categories overlap in practice,
                 but they describe different kinds of aesthetic experience.
               </p>
-
               <h3>3. History, memory and national identity</h3>
               <p>
                 Romantic artists frequently revisited historical and literary
@@ -3076,7 +3163,6 @@
                 not simply record history. They shaped memory, selected heroes
                 and gave political events an emotional form.
               </p>
-
               <h3>4. The artist and the individual imagination</h3>
               <p>
                 Romanticism contributed to the growing cultural image of the
@@ -3086,7 +3172,6 @@
                 patronage, markets, institutions, censorship and professional
                 networks continued to shape production.
               </p>
-
               <h3>5. Landscape as a way of thinking</h3>
               <p>
                 Landscape painting can express ideas about nation, labour,
@@ -3102,7 +3187,6 @@
                 scale, colour and subject matter produce a particular emotional
                 or intellectual response.
               </div>
-
               <h3>Key vocabulary</h3>
               <div class="vocab">
                 <div class="vocabrow">
@@ -3134,7 +3218,6 @@
                   >
                 </div>
               </div>
-
               <div class="task">
                 <h3>Written assignment · 700–900 words</h3>
                 <p>
@@ -3173,15 +3256,14 @@
                 ></div>
               </div>
 
-              <!-- ================= LECTURE 11 ================= -->
-              <h2>Lecture 11 — Realism, academic art and the changing city</h2>
+              <!-- L11 -->
+              <h2>Lecture 11 - Realism, academic art and the changing city</h2>
               <p class="deck" style="font: 19px/1.45 var(--serif); color: #555">
                 c. 1840–1886. The nineteenth century transformed the conditions
                 of artistic production. Urbanisation, industrialisation, new
                 audiences and new technologies altered what artists represented
                 and how images circulated.
               </p>
-
               <h3>1. Academic art and institutional authority</h3>
               <p>
                 Academic art was shaped by art schools, juried exhibitions,
@@ -3192,7 +3274,6 @@
                 patrons, but its standards also regulated which subjects and
                 methods were considered legitimate.
               </p>
-
               <h3>2. Realism and the representation of contemporary life</h3>
               <p>
                 Realist artists turned attention towards contemporary people,
@@ -3211,7 +3292,6 @@
                 Representing ordinary people on a monumental scale could itself
                 challenge established hierarchies.
               </p>
-
               <h3>3. Photography and the new visual field</h3>
               <p>
                 Photography altered the relationship between image, evidence,
@@ -3230,7 +3310,6 @@
                 changing how audiences encountered images beyond the original
                 site.
               </p>
-
               <h3>4. The modern city as subject</h3>
               <p>
                 Industrialisation and urban growth produced new streets, railway
@@ -3249,7 +3328,6 @@
                 expanding systems of production, commerce and public
                 communication.
               </div>
-
               <h3>Key vocabulary</h3>
               <div class="vocab">
                 <div class="vocabrow">
@@ -3288,7 +3366,6 @@
                   >
                 </div>
               </div>
-
               <div class="task">
                 <h3>Written assignment · 700–900 words</h3>
                 <p>
@@ -3326,16 +3403,15 @@
                 ></div>
               </div>
 
-              <!-- ================= LECTURE 12 ================= -->
+              <!-- L12 -->
               <h2>
-                Lecture 12 — Impressionism, Post-Impressionism and Art Nouveau
+                Lecture 12 - Impressionism, Post-Impressionism and Art Nouveau
               </h2>
               <p class="deck" style="font: 19px/1.45 var(--serif); color: #555">
                 c. 1860–1914. Artists questioned the authority of academic
                 finish and explored perception, structure, colour, expressive
                 form and the integration of art into modern life.
               </p>
-
               <h3>1. Impressionism and the experience of perception</h3>
               <p>
                 Impressionist artists often worked with contemporary subjects
@@ -3355,7 +3431,6 @@
                 was diverse, and the label should not erase individual
                 differences.
               </p>
-
               <h3>
                 2. Post-Impressionism: several paths beyond the impression
               </h3>
@@ -3375,7 +3450,6 @@
                 “Post-Impressionism” as a style that can be recognised through
                 one visual feature.
               </p>
-
               <h3>3. Art Nouveau and the designed environment</h3>
               <p>
                 Art Nouveau developed in different forms across Europe and
@@ -3395,7 +3469,6 @@
                 not universally achieved, and the movement included many
                 different approaches.
               </p>
-
               <h3>4. The poster and the modern visual public</h3>
               <p>
                 Colour lithography helped transform the street poster into a
@@ -3414,7 +3487,6 @@
                 for rapid public recognition. Similar visual devices can serve
                 very different communicative purposes.
               </div>
-
               <h3>Key vocabulary</h3>
               <div class="vocab">
                 <div class="vocabrow">
@@ -3452,7 +3524,6 @@
                   >
                 </div>
               </div>
-
               <div class="task">
                 <h3>Written assignment · 800 words</h3>
                 <p>
@@ -3491,9 +3562,9 @@
                 ></div>
               </div>
 
-              <!-- ================= LECTURE 13 ================= -->
+              <!-- L13 -->
               <h2>
-                Lecture 13 — The avant-garde: Fauvism, Cubism, Futurism and
+                Lecture 13 - The avant-garde: Fauvism, Cubism, Futurism and
                 Constructivism
               </h2>
               <p class="deck" style="font: 19px/1.45 var(--serif); color: #555">
@@ -3501,7 +3572,6 @@
                 challenged inherited assumptions about representation, space,
                 time, materials and the social role of art.
               </p>
-
               <h3>1. What is an avant-garde?</h3>
               <p>
                 The term avant-garde suggests an artistic vanguard that seeks to
@@ -3512,7 +3582,6 @@
                 change, political conflict, urbanisation and competing visions
                 of modern life.
               </p>
-
               <h3>2. Fauvism: colour released from description</h3>
               <p>
                 Fauvist painters used intense, sometimes non-naturalistic colour
@@ -3522,7 +3591,6 @@
                 refusing the assumption that a painted object must look as it
                 would under ordinary conditions.
               </p>
-
               <h3>3. Cubism: multiple viewpoints and constructed space</h3>
               <p>
                 Cubism challenged the convention of representing an object from
@@ -3533,15 +3601,14 @@
                 as a simple linear formula.
               </p>
               <p>
-                Collage brought real materials — such as printed paper, labels
-                and textures — into the artwork. This unsettled the boundary
+                Collage brought real materials - such as printed paper, labels
+                and textures - into the artwork. This unsettled the boundary
                 between representation and object. A fragment of newspaper could
                 be both a material surface and a sign referring to the world
                 outside the picture. Cubism therefore transformed not only
                 pictorial space but also the relationship between image,
                 language and material.
               </p>
-
               <h3>4. Futurism: speed, technology and the modern city</h3>
               <p>
                 Italian Futurism celebrated movement, machinery, speed and the
@@ -3552,7 +3619,6 @@
                 account must address these ideological commitments rather than
                 presenting the movement as a neutral celebration of technology.
               </p>
-
               <h3>5. Constructivism: art, production and society</h3>
               <p>
                 Russian Constructivism developed in the context of revolutionary
@@ -3572,7 +3638,6 @@
                 context is essential: the same formal strategy may have a
                 different meaning when used in another setting.
               </p>
-
               <h3>6. Functionalism and the modernist environment</h3>
               <p>
                 Functionalist approaches in architecture and design emphasised
@@ -3588,7 +3653,6 @@
                 distinguish its formal innovations from its political claims.
                 Then ask how the work was produced, distributed and received.
               </div>
-
               <h3>Key vocabulary</h3>
               <div class="vocab">
                 <div class="vocabrow">
@@ -3627,7 +3691,6 @@
                   >
                 </div>
               </div>
-
               <div class="task">
                 <h3>Written assignment · 900 words</h3>
                 <p>
@@ -3666,9 +3729,9 @@
                 ></div>
               </div>
 
-              <!-- ================= LECTURE 14 ================= -->
+              <!-- L14 -->
               <h2>
-                Lecture 14 — Post-war art: abstraction, Pop, Minimalism and
+                Lecture 14 - Post-war art: abstraction, Pop, Minimalism and
                 Conceptual practice
               </h2>
               <p class="deck" style="font: 19px/1.45 var(--serif); color: #555">
@@ -3676,7 +3739,6 @@
                 art object, the authority of institutions and the boundary
                 between art and everyday life.
               </p>
-
               <h3>1. Abstract Expressionism and the scale of gesture</h3>
               <p>
                 Abstract Expressionism is associated with a range of artists
@@ -3687,7 +3749,6 @@
                 material and the physical act of painting were carefully
                 developed and critically discussed.
               </p>
-
               <h3>2. Colour Field painting and Minimalism</h3>
               <p>
                 Colour Field painting often gives sustained attention to
@@ -3699,7 +3760,6 @@
                 Minimalism is not simply “art with less detail”; it changes what
                 counts as the work and where meaning is located.
               </p>
-
               <h3>3. Pop Art and mass culture</h3>
               <p>
                 Pop Art drew on advertising, comics, packaging, celebrity
@@ -3717,7 +3777,6 @@
                 viewer must consider authorship, reproduction and the power of
                 familiar imagery.
               </p>
-
               <h3>4. Conceptual art: the idea and its documentation</h3>
               <p>
                 Conceptual art shifted emphasis from the unique physical object
@@ -3728,7 +3787,6 @@
                 question the relationship between an idea and its physical
                 manifestation.
               </p>
-
               <h3>5. Performance, land art and expanded practice</h3>
               <p>
                 Performance art made the body, action, duration and audience
@@ -3739,7 +3797,6 @@
                 museum. Documentation became important, but a photograph of a
                 performance is not identical to the event itself.
               </p>
-
               <h3>6. Institutions and the politics of display</h3>
               <p>
                 Museums and galleries do not merely contain art; they classify,
@@ -3756,7 +3813,6 @@
                 of ideas, systems and propositions. A work may be both, but the
                 terms describe different questions.
               </div>
-
               <h3>Key vocabulary</h3>
               <div class="vocab">
                 <div class="vocabrow">
@@ -3795,7 +3851,6 @@
                   >
                 </div>
               </div>
-
               <div class="task">
                 <h3>Written assignment · 900–1,100 words</h3>
                 <p>
@@ -3833,9 +3888,9 @@
                 ></div>
               </div>
 
-              <!-- ================= LECTURE 15 ================= -->
+              <!-- L15 -->
               <h2>
-                Lecture 15 — Contemporary art, media culture and curatorial
+                Lecture 15 - Contemporary art, media culture and curatorial
                 practice
               </h2>
               <p class="deck" style="font: 19px/1.45 var(--serif); color: #555">
@@ -3844,7 +3899,6 @@
                 technologies, identity, ecology, institutional debate and the
                 circulation of images.
               </p>
-
               <h3>1. A field rather than a style</h3>
               <p>
                 Contemporary art includes painting, sculpture, installation,
@@ -3855,7 +3909,6 @@
                 does, how it operates and what conditions make it possible than
                 to search for one visual style shared by all contemporary art.
               </p>
-
               <h3>2. Installation and the embodied viewer</h3>
               <p>
                 Installation art organises objects, images, sound and space into
@@ -3865,7 +3918,6 @@
                 always positioned outside the work as a detached observer; their
                 presence may be part of the piece.
               </p>
-
               <h3>3. Video, digital media and networked images</h3>
               <p>
                 Video and digital technologies have expanded the possibilities
@@ -3884,7 +3936,6 @@
                 questions about consent, ownership, context collapse,
                 misinformation and the extraction of cultural material.
               </p>
-
               <h3>4. Curating as research and argument</h3>
               <p>
                 Curating involves research, selection, interpretation and the
@@ -3904,7 +3955,6 @@
                 access, sensory conditions and multiple modes of engagement
                 affect who can participate.
               </p>
-
               <h3>5. Ethics, representation and cultural context</h3>
               <p>
                 Contemporary institutions increasingly confront questions about
@@ -3916,7 +3966,6 @@
                 conditions, how it entered a collection, who interprets it and
                 who benefits from its display.
               </p>
-
               <h3>6. The designer’s role in cultural communication</h3>
               <p>
                 Exhibition graphics, wayfinding, identity systems, digital
@@ -3935,7 +3984,6 @@
                 what evidence supports your interpretation; and what remains
                 uncertain.
               </div>
-
               <h3>Key vocabulary</h3>
               <div class="vocab">
                 <div class="vocabrow">
@@ -3974,7 +4022,6 @@
                   >
                 </div>
               </div>
-
               <div class="task">
                 <h3>Capstone project · 1,000–1,200 words</h3>
                 <p>
@@ -4051,7 +4098,7 @@
               <h2>2. Interpretation and its limits</h2>
               <p>
                 Interpretations of prehistoric images often project later
-                categories — art, religion, hunting magic, shamanism — onto
+                categories - art, religion, hunting magic, shamanism - onto
                 materials that may have functioned very differently. A
                 responsible analysis distinguishes what can be observed from
                 what is inferred, and it treats interpretation as argument
@@ -4089,7 +4136,7 @@
             </div>
           </section>
 
-          <!-- DESIGN (overview) -->
+          <!-- DESIGN OVERVIEW -->
           <section class="panel" id="design">
             <button class="back" data-open="home">← Campus overview</button>
             <div class="lesson-head">
@@ -4167,7 +4214,7 @@
                 <strong>Studio rule</strong>For each named designer or studio,
                 create a case-study sheet: context, brief, audience, central
                 idea, visual grammar, system behaviour, applications, strengths,
-                limitations and what you would borrow — or deliberately avoid.
+                limitations and what you would borrow - or deliberately avoid.
               </div>
               <h2>First studio brief</h2>
               <p>
@@ -4339,7 +4386,7 @@
                 Margins establish breathing space and may contain annotations.
                 Columns organise information into manageable reading units.
                 Enlarged initials indicate the beginning of sections.
-                Rubrication — often the use of red ink — distinguishes headings
+                Rubrication - often the use of red ink - distinguishes headings
                 and structural elements. Miniatures provide narrative, symbolic
                 or explanatory content.
               </p>
@@ -4349,7 +4396,7 @@
                 proportions, spacing and page organisation, while individual
                 workshops developed distinctive approaches to ornament, colour
                 and illustration. This created a balance between consistency and
-                variation — a problem that remains central to visual identity.
+                variation - a problem that remains central to visual identity.
               </p>
               <h2>4. The printing revolution: Gutenberg and movable type</h2>
               <p>
@@ -4559,27 +4606,27 @@
               <details class="vocab-more">
                 <summary>Collocations to use in discussion and writing</summary>
                 <p>
-                  <b>to disseminate information</b> — to distribute information
+                  <b>to disseminate information</b> - to distribute information
                   among a large or dispersed audience.
                 </p>
                 <p>
-                  <b>to establish a visual convention</b> — to create a
+                  <b>to establish a visual convention</b> - to create a
                   recognisable and repeatable way of representing something.
                 </p>
                 <p>
-                  <b>to facilitate mass reproduction</b> — to make the
+                  <b>to facilitate mass reproduction</b> - to make the
                   production of large numbers of copies possible.
                 </p>
                 <p>
-                  <b>to cater to an emerging market</b> — to respond to the
+                  <b>to cater to an emerging market</b> - to respond to the
                   needs of a developing commercial audience.
                 </p>
                 <p>
-                  <b>to integrate form and function</b> — to make aesthetic and
+                  <b>to integrate form and function</b> - to make aesthetic and
                   practical considerations work together.
                 </p>
                 <p>
-                  <b>to shape patterns of consumption</b> — to influence how
+                  <b>to shape patterns of consumption</b> - to influence how
                   people discover, understand and purchase goods.
                 </p>
               </details>
@@ -5156,7 +5203,7 @@
               <h1>The Swiss International Style</h1>
               <p class="deck">
                 A design language built around grids, typography, asymmetry and
-                disciplined information hierarchy — and the debate over whether
+                disciplined information hierarchy - and the debate over whether
                 visual objectivity is ever truly neutral.
               </p>
             </div>
@@ -5388,9 +5435,9 @@
                 Postmodern typography often treated type as image, texture and
                 voice. Overlapping, distortion, layering and historical
                 quotation challenged the modernist ideal of transparent reading.
-                Designers drew on a wide range of references — Victorian display
+                Designers drew on a wide range of references - Victorian display
                 types, Constructivist diagonals, Art Deco ornament, vernacular
-                signage — and recombined them.
+                signage - and recombined them.
               </p>
               <p>
                 This practice raised questions about authorship and originality.
@@ -5554,8 +5601,8 @@
               <p>
                 Punk graphics emerged in the mid-1970s in Britain and the United
                 States, closely tied to music scenes, fanzines, flyers and
-                record sleeves. They were produced with limited resources —
-                photocopiers, scissors, glue, marker pens, cheap printing — and
+                record sleeves. They were produced with limited resources -
+                photocopiers, scissors, glue, marker pens, cheap printing - and
                 circulated outside established design institutions.
               </p>
               <p>
@@ -6438,8 +6485,7 @@
               <p class="deck">
                 Ask questions about lectures, terminology, visual analysis or
                 design history. The assistant uses a free public endpoint or
-                your own free API key. It is not a substitute for reading; it is
-                a way to test your understanding.
+                your own free API key.
               </p>
             </div>
             <div class="lesson-body">
@@ -6504,7 +6550,7 @@
             </div>
           </section>
 
-          <!-- MY WORK / BACKUP -->
+          <!-- MY WORK -->
           <section class="panel" id="mywork">
             <button class="back" data-open="home">← Campus overview</button>
             <div class="lesson-head">
@@ -6711,7 +6757,7 @@
               <h2>Reading</h2>
               <p>
                 Read slowly. Mark arguments, not just facts. When you disagree,
-                write down why — that is where your own thinking begins.
+                write down why - that is where your own thinking begins.
               </p>
               <div class="note">
                 <strong>Rule</strong>Precision before fluency. A short, accurate
@@ -6761,6 +6807,37 @@
           });
         }
 
+        /* mobile drawer */
+        var navToggle = document.getElementById("navToggle");
+        var navClose = document.getElementById("navClose");
+        var navOverlay = document.getElementById("navOverlay");
+
+        function openNav() {
+          document.body.classList.add("nav-open");
+          if (navToggle) navToggle.setAttribute("aria-expanded", "true");
+        }
+        function closeNav() {
+          document.body.classList.remove("nav-open");
+          if (navToggle) navToggle.setAttribute("aria-expanded", "false");
+        }
+        if (navToggle) navToggle.addEventListener("click", openNav);
+        if (navClose) navClose.addEventListener("click", closeNav);
+        if (navOverlay) navOverlay.addEventListener("click", closeNav);
+        document.addEventListener("keydown", function (e) {
+          if (
+            e.key === "Escape" &&
+            document.body.classList.contains("nav-open")
+          )
+            closeNav();
+        });
+        window.addEventListener("resize", function () {
+          if (
+            window.innerWidth > 860 &&
+            document.body.classList.contains("nav-open")
+          )
+            closeNav();
+        });
+
         var panels = document.querySelectorAll(".panel");
         var navButtons = document.querySelectorAll("#nav button");
 
@@ -6781,6 +6858,7 @@
           if (id === "critique") renderCritiques();
           if (id === "tracker") renderTracker();
           if (id === "assistant") renderAIConfig();
+          closeNav();
           if (history.replaceState) {
             history.replaceState(null, "", "#" + id);
           }
@@ -6821,7 +6899,7 @@
           "design07",
         ];
         var LESSON_LABELS = {
-          art: "Art History · Lecture 01",
+          art: "Art History",
           design01: "Design Lecture 01 · Before Graphic Design",
           design02: "Design Lecture 02 · Bauhaus",
           design03: "Design Lecture 03 · Avant-garde",
@@ -6872,6 +6950,20 @@
         }
 
         /* drafts */
+        var DRAFT_IDS = [
+          "design01Essay",
+          "design01Notes",
+          "d02Notes",
+          "d03Notes",
+          "d04Notes",
+          "d05Notes",
+          "d06Notes",
+          "d07Notes",
+        ];
+        for (var i = 1; i <= 15; i++) {
+          DRAFT_IDS.push("artEssay" + (i < 10 ? "0" + i : i));
+        }
+
         function attachCounter(id) {
           var el = document.getElementById(id);
           var count = document.getElementById(id + "Count");
@@ -6883,32 +6975,7 @@
           el.addEventListener("input", update);
           update();
         }
-        [
-          "essay",
-          "design01Essay",
-          "design01Notes",
-          "d02Notes",
-          "d03Notes",
-          "d04Notes",
-          "d05Notes",
-          "d06Notes",
-          "d07Notes",
-          "artEssay01",
-          "artEssay02",
-          "artEssay03",
-          "artEssay04",
-          "artEssay05",
-          "artEssay06",
-          "artEssay07",
-          "artEssay08",
-          "artEssay09",
-          "artEssay10",
-          "artEssay11",
-          "artEssay12",
-          "artEssay13",
-          "artEssay14",
-          "artEssay15",
-        ].forEach(attachCounter);
+        DRAFT_IDS.forEach(attachCounter);
 
         function restoreDrafts() {
           document.querySelectorAll("[data-save]").forEach(function (el) {
@@ -7124,7 +7191,7 @@
           });
         }
 
-        /* portfolio (IndexedDB) */
+        /* portfolio IndexedDB */
         var idb = null;
         function openDB() {
           return new Promise(function (resolve, reject) {
@@ -7255,12 +7322,12 @@
                 '<div class="vocab-user-row">' +
                 "<div><b>" +
                 escapeHtml(v.word) +
-                '</b><div class="meta" style="font-size:11px;color:var(--muted)">' +
+                '</b><div style="font-size:11px;color:var(--muted)">' +
                 escapeHtml(v.source || "") +
                 "</div></div>" +
-                '<div><div class="def" style="font-size:13px">' +
+                '<div><div style="font-size:13px">' +
                 escapeHtml(v.def || "") +
-                '</div><div class="ex" style="font-size:12px;color:#777;font-style:italic">' +
+                '</div><div style="font-size:12px;color:#777;font-style:italic">' +
                 escapeHtml(v.ex || "") +
                 "</div></div>" +
                 '<div><span class="status ' +
@@ -7280,8 +7347,8 @@
             btn.addEventListener("click", function () {
               var i = Number(btn.dataset.vocabCycle);
               var order = ["new", "learning", "known"];
-              var next = order[(order.indexOf(state.vocab[i].status) + 1) % 3];
-              state.vocab[i].status = next;
+              state.vocab[i].status =
+                order[(order.indexOf(state.vocab[i].status) + 1) % 3];
               saveState(state);
               renderUserVocab();
             });
@@ -7314,7 +7381,7 @@
                 return (
                   '<div style="margin-bottom:8px"><b>' +
                   escapeHtml(v.word) +
-                  "</b> — " +
+                  "</b> - " +
                   escapeHtml(v.def || "") +
                   "</div>"
                 );
@@ -7335,11 +7402,12 @@
             .slice()
             .reverse()
             .map(function (n, i) {
+              var idx = state.readingNotes.length - 1 - i;
               return (
                 '<div class="rn-row"><div class="src">' +
                 escapeHtml(n.source || "") +
                 ' <span style="font-weight:400;color:var(--muted)">p. ' +
-                escapeHtml(n.page || "—") +
+                escapeHtml(n.page || "-") +
                 "</span></div>" +
                 '<div class="quote">“' +
                 escapeHtml(n.quote || "") +
@@ -7352,7 +7420,7 @@
                 " · " +
                 new Date(n.date).toLocaleDateString() +
                 ' <button class="secondary" data-rn-del="' +
-                (state.readingNotes.length - 1 - i) +
+                idx +
                 '" style="font-size:10px;padding:2px 6px;margin-left:8px">del</button></div></div>'
               );
             })
@@ -7773,7 +7841,6 @@
           }
           throw new Error("Unknown provider");
         }
-
         async function aiCheckEssay(targetId) {
           var el = document.querySelector('[data-save="' + targetId + '"]');
           if (!el || !el.value.trim()) {
@@ -7948,7 +8015,7 @@
           }
         });
 
-        /* glossary (same as before, shortened) */
+        /* glossary */
         var GLOSSARY = [
           {
             term: "to foreground",
