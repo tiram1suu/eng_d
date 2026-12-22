@@ -6729,21 +6729,17 @@
               <div class="ai-box">
                 <h3>Configuration</h3>
                 <p style="font-size: 13px; color: var(--muted)">
-                  Choose a provider. A personal key is saved in this browser's
-                  local storage and sent to that provider with requests. Treat it
-                  like a password; it is excluded from exported backups. Public
-                  endpoints may be rate-limited or unavailable.
+                  Built-in study coach works without a key or internet. Online models require your own provider key; it is stored only in this browser and sent to that provider. Treat it like a password. Keys are excluded from backups.
                 </p>
                 <div class="row">
                   <select
                     id="aiProvider"
                     style="padding: 8px; border: 1px solid #ddd"
                   >
-                    <option value="pollinations">
-                      Pollinations (no key, public)
-                    </option>
-                    <option value="huggingface">Hugging Face (free key)</option>
-                    <option value="gemini">Google Gemini (free key)</option>
+                    <option value="local">Built-in study coach (no key, works offline)</option>
+                    <option value="pollinations">Pollinations (online, API key)</option>
+                    <option value="huggingface">Hugging Face Inference (token)</option>
+                    <option value="gemini">Google Gemini (API key)</option>
                   </select>
                 </div>
                 <div class="ai-config" id="aiKeyBox" style="display: none">
@@ -6754,9 +6750,7 @@
                     placeholder="Paste your free key here"
                   />
                   <div style="font-size: 11px; margin-top: 4px">
-                    Google AI Studio and Hugging Face both offer free tiers. The
-                    key never leaves this browser except in the request to the
-                    provider.
+                    Your key is sent only to the selected provider. Availability, quotas and pricing depend on that provider.
                   </div>
                 </div>
                 <div class="ai-status" id="aiStatus"></div>
@@ -7033,7 +7027,7 @@
         state.readingNotes = state.readingNotes || [];
         state.critiques = state.critiques || [];
         state.aiKey = state.aiKey || "";
-        state.aiProvider = state.aiProvider || "pollinations";
+        state.aiProvider = state.aiProvider || "local";
 
         var dateEl = document.getElementById("date");
         if (dateEl) {
@@ -7946,7 +7940,7 @@
               state.vocab = data.vocab || [];
               state.readingNotes = data.readingNotes || [];
               state.critiques = data.critiques || [];
-              state.aiProvider = data.aiProvider || "pollinations";
+              state.aiProvider = data.aiProvider || "local";
               // API credentials are deliberately not imported from backup files.
               saveState(state);
               restoreDrafts();
@@ -7969,23 +7963,29 @@
           reader.readAsText(file);
         }
 
-        /* AI */
+        /* AI: reliable local study coach + repaired online providers */
         function renderAIConfig() {
           var prov = document.getElementById("aiProvider");
           var keyBox = document.getElementById("aiKeyBox");
           var keyInput = document.getElementById("aiKey");
           var status = document.getElementById("aiStatus");
           if (!prov) return;
-          prov.value = state.aiProvider || "pollinations";
+          if (state.aiProvider === "pollinations" && !state.aiKey) {
+            state.aiProvider = "local";
+            saveState(state);
+          }
+          if (!state.aiProvider) state.aiProvider = "local";
+          prov.value = state.aiProvider;
           keyInput.value = state.aiKey || "";
-          keyBox.style.display =
-            prov.value === "huggingface" || prov.value === "gemini"
-              ? "block"
-              : "none";
-          status.textContent = state.aiKey
-            ? "Key saved locally."
-            : "No key saved. Public endpoint will be used.";
-          status.className = "ai-status " + (state.aiKey ? "ok" : "");
+          keyBox.style.display = prov.value === "local" ? "none" : "block";
+          var messages = {
+            local: "Built-in study coach is ready. No account, key or internet connection needed.",
+            pollinations: state.aiKey ? "Pollinations selected. Your key is stored in this browser." : "Add a Pollinations secret key to use online generation.",
+            huggingface: state.aiKey ? "Hugging Face selected. Your token is stored in this browser." : "Add a Hugging Face token to use online generation.",
+            gemini: state.aiKey ? "Google Gemini selected. Your key is stored in this browser." : "Add a Gemini API key to use online generation."
+          };
+          status.textContent = messages[prov.value] || "Choose a provider.";
+          status.className = "ai-status " + (prov.value === "local" || state.aiKey ? "ok" : "");
         }
         function saveAIConfig() {
           var prov = document.getElementById("aiProvider");
@@ -7995,94 +7995,154 @@
           saveState(state);
           renderAIConfig();
         }
-        async function aiAsk(question, context) {
-          var provider = state.aiProvider || "pollinations";
-          var key = state.aiKey || "";
-          var system =
-            "You are a design history and visual culture tutor. Answer precisely in English, at academic level. If the user asks about a lecture topic, refer to the course content. Do not write assignments for the user; explain, test and critique.";
-          var messages = [
-            { role: "system", content: system },
-            {
-              role: "user",
-              content:
-                question +
-                (context ? "\n\nContext (student draft):\n" + context : ""),
-            },
+        function getDesignCourseText() {
+          var nodes = document.querySelectorAll(
+            "#design01 .lesson-body, #design02 .lesson-body, #design03 .lesson-body, #design04 .lesson-body, #design05 .lesson-body, #design06 .lesson-body, #design07 .lesson-body, #visualstudio"
+          );
+          return Array.prototype.map.call(nodes, function (node) {
+            return (node.innerText || node.textContent || "").replace(/\s+/g, " ").trim();
+          }).join("\n\n").slice(0, 24000);
+        }
+        function localStudyCoach(question, context, reason) {
+          var q = String(question || "").trim();
+          var lower = q.toLowerCase();
+          var essayMatch = q.match(/Essay:\s*([\s\S]*)$/i);
+          var essay = essayMatch ? essayMatch[1].trim() : (context || "");
+          var isEssay = /review this student essay|essay:|review my essay|check my essay/i.test(q);
+          if (isEssay && essay) {
+            var words = essay.match(/\b[\p{L}\p{N}’'-]+\b/gu) || [];
+            var paragraphs = essay.split(/\n\s*\n/).map(function (p) { return p.trim(); }).filter(Boolean);
+            var sentences = essay.split(/[.!?]+/).map(function (p) { return p.trim(); }).filter(Boolean);
+            var terms = ["Bauhaus","Constructivism","De Stijl","Swiss Style","grid","typography","modernism","postmodernism","avant-garde","visual analysis","legibility","context","audience","production","semiotics"];
+            var found = terms.filter(function (t) { return essay.toLowerCase().indexOf(t.toLowerCase()) >= 0; });
+            var transitions = ["however","therefore","because","although","whereas","for example","in contrast","consequently"].filter(function (t) { return lower.indexOf(t) >= 0; });
+            var firstSentence = sentences[0] || "No clear opening sentence detected.";
+            var hasSources = /(bibliography|references|works cited|https?:\/\/|\(19\d{2}|\(20\d{2})/i.test(essay);
+            var feedback = [
+              "LOCAL ESSAY REVIEW — structural feedback, not an AI-generated grade",
+              "",
+              "Overall snapshot",
+              "- Approximate length: " + words.length + " words across " + paragraphs.length + " paragraphs.",
+              "- Opening claim: " + firstSentence,
+              "- Paragraph structure: " + (paragraphs.length >= 4 ? "Several paragraphs are present; check that each develops one distinct claim." : "The draft has few paragraphs. Consider separating context, analysis, evidence and conclusion."),
+              "",
+              "What is working",
+              "- Your draft gives us material to assess; use its own examples as evidence rather than relying on broad claims.",
+              "- " + (found.length ? "Relevant design vocabulary detected: " + found.join(", ") + "." : "Add precise course vocabulary such as grid, hierarchy, photomontage, legibility and production context."),
+              "- " + (transitions.length >= 3 ? "Several logical transitions are present: " + transitions.join(", ") + "." : "Make the logic explicit with transitions such as “however”, “because” and “therefore”."),
+              "",
+              "What to improve next",
+              "- Make the thesis arguable: state what the design does and why that matters, not only what it looks like.",
+              "- Support each interpretation with a visible detail (scale, alignment, type, colour, material, crop or sequence) and explain its effect on the audience.",
+              "- Distinguish description from interpretation. After describing a feature, add a sentence explaining its effect on meaning.",
+              "- " + (hasSources ? "Check that every historical claim and image has a complete, reliable citation." : "Add source references for historical claims, dates, designers and works; cite image sources too."),
+              "",
+              "Terminology check",
+              "- Use movement names and dates accurately. Avoid treating Bauhaus, Constructivism and Swiss Style as interchangeable versions of one aesthetic.",
+              "",
+              "One revision task",
+              "Rewrite the thesis as one sentence beginning: “I argue that this design communicates … through …, because …”. Then choose two visual details that prove the claim.",
+              "",
+              "This built-in mode checks structure and vocabulary locally. It does not understand nuance like a cloud language model, so use it as a first-pass checklist."
+            ];
+            if (reason) feedback.push("", "Online connection note: " + reason);
+            return feedback.join("\n");
+          }
+          var sections = [
+            {id:"design01",name:"Before Graphic Design",terms:["printing","gutenberg","manuscript","lithography","poster","commerce"]},
+            {id:"design02",name:"Bauhaus",terms:["bauhaus","gropius","weimar","dessau","breuer","albers","workshop","craft"]},
+            {id:"design03",name:"Avant-garde, Constructivism and De Stijl",terms:["avant-garde","constructivism","de stijl","dada","lissitzky","rodchenko","mondrian","photomontage"]},
+            {id:"design04",name:"Swiss International Style",terms:["swiss","international typographic","müller-brockmann","hofmann","ruder","grid","helvetica"]},
+            {id:"design05",name:"Postmodernism",terms:["postmodern","memphis","sottsass","weingart","greiman","carson","appropriation"]},
+            {id:"design06",name:"Punk, New Wave and DIY",terms:["punk","fanzine","diy","jamie reid","new wave","photocopy","subculture"]},
+            {id:"design07",name:"The Digital Revolution",terms:["digital","desktop publishing","macintosh","web","interface","responsive","design system","pixel"]}
           ];
-          if (provider === "pollinations") {
-            var res = await fetch("https://text.pollinations.ai/openai", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                model: "openai",
-                messages: messages,
-                temperature: 0.4,
-              }),
-            });
-            if (!res.ok) throw new Error("Pollinations error " + res.status);
-            var data = await res.json();
-            return data.choices && data.choices[0] && data.choices[0].message
-              ? data.choices[0].message.content
-              : JSON.stringify(data);
+          var ranked = sections.map(function (sec) {
+            var score = sec.terms.reduce(function (n,t) { return n + (lower.indexOf(t) >= 0 ? 3 : 0); }, 0);
+            return {section:sec,score:score};
+          }).sort(function(a,b){return b.score-a.score;});
+          var chosen = ranked.filter(function(x){return x.score>0;}).slice(0,2);
+          var excerpt = "";
+          if (chosen.length) {
+            excerpt = chosen.map(function (x) {
+              var el = document.getElementById(x.section.id);
+              var body = el && el.querySelector(".lesson-body");
+              var text = body ? (body.innerText || body.textContent) : "";
+              var paras = text.split(/\n+/).map(function(p){return p.trim();}).filter(function(p){return p.length>70;});
+              var relevant = paras.filter(function(p){return x.section.terms.some(function(t){return p.toLowerCase().indexOf(t)>=0;});}).slice(0,3);
+              return x.section.name + ":\n" + (relevant.join("\n") || paras.slice(0,2).join("\n")).slice(0,1500);
+            }).join("\n\n");
           }
-          if (provider === "huggingface") {
-            if (!key)
-              throw new Error("Add a Hugging Face key in Configuration.");
-            var res2 = await fetch(
-              "https://api-inference.huggingface.co/models/NousResearch/Hermes-3-Llama-3.1-8B/v1/chat/completions",
-              {
-                method: "POST",
-                headers: {
-                  "Content-Type": "application/json",
-                  Authorization: "Bearer " + key,
-                },
-                body: JSON.stringify({
-                  model: "NousResearch/Hermes-3-Llama-3.1-8B",
-                  messages: messages,
-                  temperature: 0.4,
-                  max_tokens: 800,
-                }),
-              },
-            );
-            if (!res2.ok) throw new Error("Hugging Face error " + res2.status);
-            var data2 = await res2.json();
-            return data2.choices && data2.choices[0]
-              ? data2.choices[0].message.content
-              : JSON.stringify(data2);
+          var answer = [
+            "DESIGN UNIVERSITY · BUILT-IN STUDY COACH",
+            "",
+            chosen.length ? "Most relevant course area: " + chosen.map(function(x){return x.section.name;}).join("; ") + "." : "I could not confidently match this question to one lecture.",
+            "",
+            excerpt ? "Relevant material from your course:\n" + excerpt : "Try naming a movement, designer, object or lecture number so I can locate the closest course material.",
+            "",
+            "A useful way to develop the answer:",
+            "1. Identify the historical context and the audience.",
+            "2. Describe two specific visual decisions (type, grid, scale, colour, image, material or composition).",
+            "3. Explain what those decisions make the viewer notice, feel or do.",
+            "4. Support the interpretation with a named work, designer or date from the lecture.",
+            "",
+            "Your question: " + q,
+            "",
+            "This no-key mode searches the course content stored on this page and provides a study framework. It is not a generative cloud AI."
+          ];
+          if (reason) answer.push("", "Online connection note: " + reason);
+          return answer.join("\n");
+        }
+        async function aiAsk(question, context) {
+          var provider = state.aiProvider || "local";
+          var key = state.aiKey || "";
+          if (provider === "pollinations" && !key) provider = "local";
+          if (provider === "local") return localStudyCoach(question, context, "");
+          var system = "You are a rigorous but supportive university tutor in graphic design history and visual culture. Answer in clear English. Use the supplied course material when relevant. For essays, critique the student's actual argument with evidence; do not invent quotations, sources, dates or artwork details. Do not write the assignment for the student.";
+          var courseContext = getDesignCourseText();
+          var messages = [
+            { role: "system", content: system + "\n\nCourse material:\n" + courseContext },
+            { role: "user", content: question + (context ? "\n\nStudent draft:\n" + context : "") }
+          ];
+          try {
+            var url, headers = {"Content-Type":"application/json"}, body;
+            if (provider === "pollinations") {
+              url = "https://gen.pollinations.ai/v1/chat/completions";
+              headers.Authorization = "Bearer " + key;
+              body = {model:"openai/gpt-5.4-nano",messages:messages,temperature:0.35,max_tokens:1100};
+            } else if (provider === "huggingface") {
+              url = "https://router.huggingface.co/v1/chat/completions";
+              headers.Authorization = "Bearer " + key;
+              body = {model:"deepseek-ai/DeepSeek-V4.1-Flash:cheapest",messages:messages,temperature:0.35,max_tokens:1100};
+            } else if (provider === "gemini") {
+              url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(key);
+              body = {contents:[{role:"user",parts:[{text:system+"\n\nCOURSE MATERIAL:\n"+courseContext+"\n\n"+question+(context?"\n\nStudent draft:\n"+context:"")}]}],generationConfig:{temperature:0.35,maxOutputTokens:1200}};
+            } else {
+              throw new Error("Unknown provider. Select the built-in study coach or an online provider.");
+            }
+            if (!key) throw new Error("This online provider needs an API key. Choose Built-in study coach for no-key use.");
+            var controller = new AbortController();
+            var timer = setTimeout(function(){controller.abort();},30000);
+            var response;
+            try {
+              response = await fetch(url,{method:"POST",headers:headers,body:JSON.stringify(body),signal:controller.signal});
+            } finally {
+              clearTimeout(timer);
+            }
+            var data = await response.json().catch(function(){return {};});
+            if (!response.ok) {
+              var detail = data.error && (data.error.message || data.error) || data.message || ("HTTP " + response.status);
+              throw new Error(String(detail).slice(0,260));
+            }
+            var output = provider === "gemini"
+              ? data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts ? data.candidates[0].content.parts.map(function(p){return p.text||"";}).join("") : ""
+              : data.choices && data.choices[0] && data.choices[0].message ? data.choices[0].message.content : "";
+            if (!output) throw new Error("The provider returned an empty answer.");
+            return output;
+          } catch (err) {
+            var reason = err.name === "AbortError" ? "The request timed out after 30 seconds." : err.message;
+            return localStudyCoach(question, context, reason);
           }
-          if (provider === "gemini") {
-            if (!key)
-              throw new Error("Add a Google Gemini key in Configuration.");
-            var prompt =
-              system +
-              "\n\n" +
-              (context ? "Context (student draft):\n" + context + "\n\n" : "") +
-              question;
-            var res3 = await fetch(
-              "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key=" +
-                encodeURIComponent(key),
-              {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  contents: [{ parts: [{ text: prompt }] }],
-                  generationConfig: { temperature: 0.4, maxOutputTokens: 800 },
-                }),
-              },
-            );
-            if (!res3.ok) throw new Error("Gemini error " + res3.status);
-            var data3 = await res3.json();
-            return data3.candidates &&
-              data3.candidates[0] &&
-              data3.candidates[0].content
-              ? data3.candidates[0].content.parts
-                  .map(function (p) {
-                    return p.text;
-                  })
-                  .join("")
-              : JSON.stringify(data3);
-          }
-          throw new Error("Unknown provider");
         }
         async function aiCheckEssay(targetId) {
           var el = document.querySelector('[data-save="' + targetId + '"]');
@@ -8104,7 +8164,7 @@
             respEl.textContent =
               "Review failed: " +
               err.message +
-              "\n\nIf the public endpoint is unavailable, open AI assistant and add a free key, or try again later.";
+              "\n\nThe built-in study coach can still help without an API key.";
           }
         }
 
@@ -8238,7 +8298,7 @@
               ans.textContent =
                 "Error: " +
                 err.message +
-                "\n\nTry another provider or add a free key in Configuration.";
+                "\n\nThe built-in study coach is available without a key in Configuration.";
             }
           } else if (action === "ai-clear") {
             document.getElementById("aiQuestion").value = "";
