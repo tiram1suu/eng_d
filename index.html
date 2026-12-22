@@ -7987,12 +7987,12 @@
           if (!state.aiProvider) state.aiProvider = "local";
           prov.value = state.aiProvider;
           keyInput.value = state.aiKey || "";
-          if (workerInput) workerInput.value = state.aiWorkerUrl || "";
+          if (workerInput) workerInput.value = state.aiWorkerUrl || "https://design-university-ai.mariannasumina.workers.dev";
           keyBox.style.display = ["local","cloudflare"].includes(prov.value) ? "none" : "block";
           if (workerBox) workerBox.style.display = prov.value === "cloudflare" ? "block" : "none";
           var messages = {
             local: "Built-in study coach is ready. No account, key or internet connection needed.",
-            cloudflare: state.aiWorkerUrl ? "Cloudflare AI is configured. No provider key is stored in this browser." : "Paste your published Cloudflare Worker URL below. No model API key is needed.",
+            cloudflare: "Cloudflare Worker URL is prefilled. No provider key is stored in this browser.",
             pollinations: state.aiKey ? "Pollinations selected. Your key is stored in this browser." : "Add a Pollinations secret key to use online generation.",
             huggingface: state.aiKey ? "Hugging Face selected. Your token is stored in this browser." : "Add a Hugging Face token to use online generation.",
             gemini: state.aiKey ? "Google Gemini selected. Your key is stored in this browser." : "Add a Gemini API key to use online generation."
@@ -8114,7 +8114,7 @@
           if (provider === "pollinations" && !key) provider = "local";
           if (provider === "local") return localStudyCoach(question, context, "");
           if (provider === "cloudflare") {
-            var workerUrl = (state.aiWorkerUrl || "").trim().replace(/\/$/, "");
+            var workerUrl = (state.aiWorkerUrl || "https://design-university-ai.mariannasumina.workers.dev").trim().replace(/\/$/, "");
             if (!workerUrl) return localStudyCoach(question, context, "Add your Cloudflare Worker URL in AI Assistant configuration first.");
             try {
               var workerController = new AbortController();
